@@ -336,6 +336,15 @@ const zh = {
     exportFail: '导出失败',
     selectBackupFile: '选择备份文件',
     backupConfirm: '导入数据库将覆盖当前数据，确定继续吗？',
-    backupWarning: '注意：导入操作不可逆，请谨慎操作'
+    backupWarning: '注意：导入操作不可逆，请谨慎操作',
+    onedriveConfig: 'OneDrive 配置',
+    odClientId: 'Client ID',
+    odClientSecret: 'Client Secret',
+    odRefreshToken: 'Refresh Token',
+    odFolder: '存储文件夹',
+    odFolderDesc: '附件存储路径，默认 /cloud-mail',
+    odClientIdDesc: 'Azure 应用程序 Client ID',
+    odClientSecretDesc: 'Azure 应用程序 Client Secret',
+    odRefreshTokenDesc: '用于获取 Access Token'
 }
 export default zh

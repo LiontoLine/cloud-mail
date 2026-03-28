@@ -222,6 +222,16 @@
               </div>
               <div class="setting-item">
                 <div>
+                  <span>{{ $t('onedriveConfig') }}</span>
+                </div>
+                <div class="r2domain">
+                  <el-button class="opt-button" size="small" type="primary" @click="openOnedriveSetting">
+                    <Icon icon="fluent:settings-48-regular" width="16" height="16"/>
+                  </el-button>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div>
                   <span>{{ $t('storageType') }}</span>
                 </div>
                 <div class="r2domain">
@@ -748,6 +758,18 @@
           </div>
         </form>
       </el-dialog>
+      <el-dialog v-model="onedriveShow" :title="t('onedriveConfig')" width="340" @closed="resetOnedriveForm">
+        <form>
+          <el-input class="dialog-input" type="text" :placeholder="t('odClientIdDesc')" v-model="onedrive.odClientId"/>
+          <el-input class="dialog-input" type="text" :placeholder="t('odClientSecretDesc')" v-model="onedrive.odClientSecret"/>
+          <el-input class="dialog-input" type="text" :placeholder="t('odRefreshTokenDesc')" v-model="onedrive.odRefreshToken"/>
+          <el-input style="margin-bottom: 10px" type="text" :placeholder="t('odFolderDesc')" v-model="onedrive.odFolder"/>
+          <div class="s3-button">
+            <el-button :loading="clearOnedriveLoading" @click="clearOnedrive">{{ t('clear') }}</el-button>
+            <el-button type="primary" :loading="settingLoading && !clearOnedriveLoading" @click="saveOnedrive">{{ t('save') }}</el-button>
+          </div>
+        </form>
+      </el-dialog>
       <el-dialog v-model="emailPrefixShow" :title="t('emailPrefix')"  @closed="resetEmailPrefix"  >
         <div class="email-prefix">
           <div>{{ t('atLeast') }}</div>
@@ -829,6 +851,8 @@ let regVerifyCount = ref(1)
 let addVerifyCount = ref(1)
 let backup = '{}'
 const addS3Show = ref(false)
+const onedriveShow = ref(false)
+const clearOnedriveLoading = ref(false)
 const addVerifyCountShow = ref(false)
 const regVerifyCountShow = ref(false)
 const resendTokenForm = reactive({
@@ -847,6 +871,13 @@ const s3 = reactive({
   s3AccessKey: '',
   s3SecretKey: '',
   forcePathStyle: 1
+})
+
+const onedrive = reactive({
+  odClientId: '',
+  odClientSecret: '',
+  odRefreshToken: '',
+  odFolder: ''
 })
 
 const noticeForm = reactive({
@@ -912,6 +943,7 @@ function getSettings() {
     regVerifyCount.value = setting.value.regVerifyCount
     resetNoticeForm()
     resetAddS3Form()
+    resetOnedriveForm()
     resetEmailPrefix()
   })
 }
@@ -1143,6 +1175,42 @@ function saveS3() {
   if (s3.s3AccessKey) form.s3AccessKey = s3.s3AccessKey
   if (s3.s3SecretKey) form.s3SecretKey = s3.s3SecretKey
 
+  editSetting(form)
+}
+
+function openOnedriveSetting() {
+  onedrive.odClientId = setting.value.odClientId || ''
+  onedrive.odClientSecret = ''
+  onedrive.odRefreshToken = ''
+  onedrive.odFolder = setting.value.odFolder || '/cloud-mail'
+  onedriveShow.value = true
+}
+
+function resetOnedriveForm() {
+  onedrive.odClientId = setting.value.odClientId || ''
+  onedrive.odClientSecret = ''
+  onedrive.odRefreshToken = ''
+  onedrive.odFolder = setting.value.odFolder || '/cloud-mail'
+}
+
+function clearOnedrive() {
+  const form = {
+    odClientId: '',
+    odClientSecret: '',
+    odRefreshToken: '',
+    odFolder: ''
+  }
+  clearOnedriveLoading.value = true
+  editSetting(form)
+}
+
+function saveOnedrive() {
+  const form = {
+    odClientId: onedrive.odClientId,
+    odFolder: onedrive.odFolder || '/cloud-mail'
+  }
+  if (onedrive.odClientSecret) form.odClientSecret = onedrive.odClientSecret
+  if (onedrive.odRefreshToken) form.odRefreshToken = onedrive.odRefreshToken
   editSetting(form)
 }
 
@@ -1432,6 +1500,7 @@ function editSetting(settingForm, refreshStatus = true) {
     regVerifyCountShow.value = false
     noticePopupShow.value = false
     addS3Show.value = false
+    onedriveShow.value = false
     emailPrefixShow.value = false
   }).catch((e) => {
     loginOpacity.value = setting.value.loginOpacity
@@ -1439,6 +1508,7 @@ function editSetting(settingForm, refreshStatus = true) {
   }).finally(() => {
     settingLoading.value = false
     clearS3Loading.value = false
+    clearOnedriveLoading.value = false
   })
 }
 </script>

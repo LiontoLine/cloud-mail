@@ -1,15 +1,20 @@
 import s3Service from './s3-service';
 import settingService from './setting-service';
 import kvObjService from './kv-obj-service';
+import onedriveService from './onedrive-service';
 
 const r2Service = {
 
 	async storageType(c) {
 
 		const setting = await settingService.query(c);
-		const { bucket, endpoint, s3AccessKey, s3SecretKey } = setting;
+		const { bucket, endpoint, s3AccessKey, s3SecretKey, odClientId, odClientSecret, odRefreshToken } = setting;
 
-		if (!!(bucket && endpoint && s3AccessKey && s3SecretKey)) {
+		if (odClientId && odClientSecret && odRefreshToken) {
+			return 'ONEDRIVE';
+		}
+
+		if (bucket && endpoint && s3AccessKey && s3SecretKey) {
 			return 'S3';
 		}
 
@@ -38,6 +43,10 @@ const r2Service = {
 			await s3Service.putObj(c, key, content, metadata);
 		}
 
+		if (storageType === 'ONEDRIVE') {
+			await onedriveService.putObj(c, key, content, metadata);
+		}
+
 	},
 
 	async getObj(c, key) {
@@ -58,6 +67,10 @@ const r2Service = {
 
 		if (storageType === 'S3'){
 			await s3Service.deleteObj(c, key);
+		}
+
+		if (storageType === 'ONEDRIVE') {
+			await onedriveService.deleteObj(c, key);
 		}
 
 	}
