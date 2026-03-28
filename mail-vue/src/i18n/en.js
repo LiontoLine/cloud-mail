@@ -345,7 +345,8 @@ const en = {
     odFolderDesc: 'Attachment storage path, default /cloud-mail',
     odClientIdDesc: 'Azure Application Client ID',
     odClientSecretDesc: 'Azure Application Client Secret',
-    odRefreshTokenDesc: 'Used to obtain Access Token'
+    odRefreshTokenDesc: 'Used to obtain Access Token',
+    odEnable: 'Enable OneDrive'
 }
 
 export default en

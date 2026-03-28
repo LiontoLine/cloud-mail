@@ -50,6 +50,7 @@ export const setting = sqliteTable('setting', {
 	odClientId: text('od_client_id').default('').notNull(),
 	odClientSecret: text('od_client_secret').default('').notNull(),
 	odRefreshToken: text('od_refresh_token').default('').notNull(),
-	odFolder: text('od_folder').default('/cloud-mail').notNull()
+	odFolder: text('od_folder').default('/cloud-mail').notNull(),
+	odStatus: integer('od_status').default(1).notNull()
 });
 export default setting

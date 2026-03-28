@@ -764,11 +764,14 @@
           <el-input class="dialog-input" type="text" :placeholder="t('odClientSecretDesc')" v-model="onedrive.odClientSecret"/>
           <el-input class="dialog-input" type="text" :placeholder="t('odRefreshTokenDesc')" v-model="onedrive.odRefreshToken"/>
           <el-input style="margin-bottom: 10px" type="text" :placeholder="t('odFolderDesc')" v-model="onedrive.odFolder"/>
-          <div class="s3-button">
-            <el-button :loading="clearOnedriveLoading" @click="clearOnedrive">{{ t('clear') }}</el-button>
-            <el-button type="primary" :loading="settingLoading && !clearOnedriveLoading" @click="saveOnedrive">{{ t('save') }}</el-button>
-          </div>
         </form>
+        <template #footer>
+          <div class="dialog-footer">
+            <el-switch v-model="onedrive.odStatus" :active-value="0" :inactive-value="1" :active-text="$t('enable')"
+                       :inactive-text="$t('disable')"/>
+            <el-button :loading="settingLoading && !clearOnedriveLoading" type="primary" @click="saveOnedrive">{{ t('save') }}</el-button>
+          </div>
+        </template>
       </el-dialog>
       <el-dialog v-model="emailPrefixShow" :title="t('emailPrefix')"  @closed="resetEmailPrefix"  >
         <div class="email-prefix">
@@ -877,7 +880,8 @@ const onedrive = reactive({
   odClientId: '',
   odClientSecret: '',
   odRefreshToken: '',
-  odFolder: ''
+  odFolder: '',
+  odStatus: 1
 })
 
 const noticeForm = reactive({

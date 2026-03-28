@@ -8,9 +8,9 @@ const r2Service = {
 	async storageType(c) {
 
 		const setting = await settingService.query(c);
-		const { bucket, endpoint, s3AccessKey, s3SecretKey, odClientId, odClientSecret, odRefreshToken } = setting;
+		const { bucket, endpoint, s3AccessKey, s3SecretKey, odClientId, odClientSecret, odRefreshToken, odStatus } = setting;
 
-		if (odClientId && odClientSecret && odRefreshToken) {
+		if (odStatus === 0 && odClientId && odClientSecret && odRefreshToken) {
 			return 'ONEDRIVE';
 		}
 

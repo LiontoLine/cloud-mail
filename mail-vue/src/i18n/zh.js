@@ -345,6 +345,7 @@ const zh = {
     odFolderDesc: '附件存储路径，默认 /cloud-mail',
     odClientIdDesc: 'Azure 应用程序 Client ID',
     odClientSecretDesc: 'Azure 应用程序 Client Secret',
-    odRefreshTokenDesc: '用于获取 Access Token'
+    odRefreshTokenDesc: '用于获取 Access Token',
+    odEnable: '启用 OneDrive'
 }
 export default zh
