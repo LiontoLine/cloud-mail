@@ -1187,6 +1187,7 @@ function openOnedriveSetting() {
   onedrive.odClientSecret = ''
   onedrive.odRefreshToken = ''
   onedrive.odFolder = setting.value.odFolder || '/cloud-mail'
+  onedrive.odStatus = setting.value.odStatus ?? 1
   onedriveShow.value = true
 }
 
@@ -1195,6 +1196,7 @@ function resetOnedriveForm() {
   onedrive.odClientSecret = ''
   onedrive.odRefreshToken = ''
   onedrive.odFolder = setting.value.odFolder || '/cloud-mail'
+  onedrive.odStatus = setting.value.odStatus ?? 1
 }
 
 function clearOnedrive() {
@@ -1202,7 +1204,8 @@ function clearOnedrive() {
     odClientId: '',
     odClientSecret: '',
     odRefreshToken: '',
-    odFolder: ''
+    odFolder: '',
+    odStatus: 1
   }
   clearOnedriveLoading.value = true
   editSetting(form)
@@ -1211,7 +1214,8 @@ function clearOnedrive() {
 function saveOnedrive() {
   const form = {
     odClientId: onedrive.odClientId,
-    odFolder: onedrive.odFolder || '/cloud-mail'
+    odFolder: onedrive.odFolder || '/cloud-mail',
+    odStatus: onedrive.odStatus
   }
   if (onedrive.odClientSecret) form.odClientSecret = onedrive.odClientSecret
   if (onedrive.odRefreshToken) form.odRefreshToken = onedrive.odRefreshToken
