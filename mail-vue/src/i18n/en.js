@@ -324,7 +324,29 @@ const en = {
     searchUser: 'Search by user',
     searchEmail: 'Search by Email',
     searchSender: 'Search by Sender',
-    userEmail: 'Email Address'
+    userEmail: 'Email Address',
+    databaseBackup: 'Database Backup',
+    exportDatabase: 'Export Database',
+    importDatabase: 'Import Database',
+    exportDatabaseDesc: 'Export current database as SQL file',
+    importDatabaseDesc: 'Restore database from SQL file',
+    exportSuccess: 'Export successful',
+    importSuccess: 'Import successful',
+    importFail: 'Import failed',
+    exportFail: 'Export failed',
+    selectBackupFile: 'Select backup file',
+    backupConfirm: 'Importing will overwrite current data. Continue?',
+    backupWarning: 'Warning: Import operation is irreversible, please proceed with caution',
+    onedriveConfig: 'OneDrive Configuration',
+    odClientId: 'Client ID',
+    odClientSecret: 'Client Secret',
+    odRefreshToken: 'Refresh Token',
+    odFolder: 'Storage Folder',
+    odFolderDesc: 'Attachment storage path, default /cloud-mail',
+    odClientIdDesc: 'Azure Application Client ID',
+    odClientSecretDesc: 'Azure Application Client Secret',
+    odRefreshTokenDesc: 'Used to obtain Access Token',
+    odEnable: 'Enable OneDrive'
 }
 
 export default en

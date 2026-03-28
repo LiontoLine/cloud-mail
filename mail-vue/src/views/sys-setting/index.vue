@@ -222,6 +222,16 @@
               </div>
               <div class="setting-item">
                 <div>
+                  <span>{{ $t('onedriveConfig') }}</span>
+                </div>
+                <div class="r2domain">
+                  <el-button class="opt-button" size="small" type="primary" @click="openOnedriveSetting">
+                    <Icon icon="fluent:settings-48-regular" width="16" height="16"/>
+                  </el-button>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div>
                   <span>{{ $t('storageType') }}</span>
                 </div>
                 <div class="r2domain">
@@ -352,6 +362,41 @@
             </div>
           </div>
 
+          <div class="settings-card about">
+            <div class="card-title">{{ $t('databaseBackup') }}</div>
+            <div class="card-content">
+              <div class="setting-item">
+                <div>
+                  <span>{{ $t('exportDatabase') }}</span>
+                  <el-tooltip effect="dark" :content="$t('exportDatabaseDesc')">
+                    <Icon class="warning" icon="fe:warning" width="18" height="18"/>
+                  </el-tooltip>
+                </div>
+                <div>
+                  <el-button class="opt-button" size="small" type="primary" @click="handleExportDatabase" :loading="exportLoading">
+                    <Icon icon="mdi:download" width="16" height="16"/>
+                  </el-button>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div>
+                  <span>{{ $t('importDatabase') }}</span>
+                  <el-tooltip effect="dark" :content="$t('importDatabaseDesc')">
+                    <Icon class="warning" icon="fe:warning" width="18" height="18"/>
+                  </el-tooltip>
+                </div>
+                <div>
+                  <el-button class="opt-button" size="small" type="primary" @click="triggerImportDatabase" :loading="importLoading">
+                    <Icon icon="mdi:upload" width="16" height="16"/>
+                  </el-button>
+                  <input ref="backupFileInput" type="file" accept=".json" style="display: none" @change="handleImportDatabase"/>
+                </div>
+              </div>
+              <div class="backup-warning">
+                <el-text type="warning" size="small">{{ $t('backupWarning') }}</el-text>
+              </div>
+            </div>
+          </div>
           <div class="settings-card about">
             <div class="card-title">{{ $t('about') }}</div>
             <div class="card-content">
@@ -713,6 +758,21 @@
           </div>
         </form>
       </el-dialog>
+      <el-dialog v-model="onedriveShow" :title="t('onedriveConfig')" width="340" @closed="resetOnedriveForm">
+        <form>
+          <el-input class="dialog-input" type="text" :placeholder="t('odClientIdDesc')" v-model="onedrive.odClientId"/>
+          <el-input class="dialog-input" type="text" :placeholder="t('odClientSecretDesc')" v-model="onedrive.odClientSecret"/>
+          <el-input class="dialog-input" type="text" :placeholder="t('odRefreshTokenDesc')" v-model="onedrive.odRefreshToken"/>
+          <el-input style="margin-bottom: 10px" type="text" :placeholder="t('odFolderDesc')" v-model="onedrive.odFolder"/>
+        </form>
+        <template #footer>
+          <div class="dialog-footer">
+            <el-switch v-model="onedrive.odStatus" :active-value="0" :inactive-value="1" :active-text="$t('enable')"
+                       :inactive-text="$t('disable')"/>
+            <el-button :loading="settingLoading && !clearOnedriveLoading" type="primary" @click="saveOnedrive">{{ t('save') }}</el-button>
+          </div>
+        </template>
+      </el-dialog>
       <el-dialog v-model="emailPrefixShow" :title="t('emailPrefix')"  @closed="resetEmailPrefix"  >
         <div class="email-prefix">
           <div>{{ t('atLeast') }}</div>
@@ -735,6 +795,7 @@
 <script setup>
 import {computed, defineOptions, reactive, ref} from "vue";
 import {deleteBackground, setBackground, settingQuery, settingSet} from "@/request/setting.js";
+import {backupExport, backupImport} from "@/request/backup.js";
 import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
 import {useUserStore} from "@/store/user.js";
@@ -754,7 +815,7 @@ defineOptions({
   name: 'sys-setting'
 })
 
-const currentVersion = 'v2.9.0'
+const currentVersion = 'v2.9.1'
 const hasUpdate = ref(false)
 let getUpdateErrorCount = 1;
 const {t, locale} = useI18n();
@@ -779,6 +840,9 @@ const {settings: setting} = storeToRefs(settingStore);
 const editTitle = ref('')
 const settingLoading = ref(false)
 const clearS3Loading = ref(false)
+const exportLoading = ref(false)
+const importLoading = ref(false)
+const backupFileInput = ref(null)
 const r2DomainInput = ref('')
 const loginOpacity = ref(0)
 const minEmailPrefix = ref(0)
@@ -790,6 +854,8 @@ let regVerifyCount = ref(1)
 let addVerifyCount = ref(1)
 let backup = '{}'
 const addS3Show = ref(false)
+const onedriveShow = ref(false)
+const clearOnedriveLoading = ref(false)
 const addVerifyCountShow = ref(false)
 const regVerifyCountShow = ref(false)
 const resendTokenForm = reactive({
@@ -808,6 +874,14 @@ const s3 = reactive({
   s3AccessKey: '',
   s3SecretKey: '',
   forcePathStyle: 1
+})
+
+const onedrive = reactive({
+  odClientId: '',
+  odClientSecret: '',
+  odRefreshToken: '',
+  odFolder: '',
+  odStatus: 1
 })
 
 const noticeForm = reactive({
@@ -873,6 +947,7 @@ function getSettings() {
     regVerifyCount.value = setting.value.regVerifyCount
     resetNoticeForm()
     resetAddS3Form()
+    resetOnedriveForm()
     resetEmailPrefix()
   })
 }
@@ -1107,6 +1182,46 @@ function saveS3() {
   editSetting(form)
 }
 
+function openOnedriveSetting() {
+  onedrive.odClientId = setting.value.odClientId || ''
+  onedrive.odClientSecret = ''
+  onedrive.odRefreshToken = ''
+  onedrive.odFolder = setting.value.odFolder || '/cloud-mail'
+  onedrive.odStatus = setting.value.odStatus ?? 1
+  onedriveShow.value = true
+}
+
+function resetOnedriveForm() {
+  onedrive.odClientId = setting.value.odClientId || ''
+  onedrive.odClientSecret = ''
+  onedrive.odRefreshToken = ''
+  onedrive.odFolder = setting.value.odFolder || '/cloud-mail'
+  onedrive.odStatus = setting.value.odStatus ?? 1
+}
+
+function clearOnedrive() {
+  const form = {
+    odClientId: '',
+    odClientSecret: '',
+    odRefreshToken: '',
+    odFolder: '',
+    odStatus: 1
+  }
+  clearOnedriveLoading.value = true
+  editSetting(form)
+}
+
+function saveOnedrive() {
+  const form = {
+    odClientId: onedrive.odClientId,
+    odFolder: onedrive.odFolder || '/cloud-mail',
+    odStatus: onedrive.odStatus
+  }
+  if (onedrive.odClientSecret) form.odClientSecret = onedrive.odClientSecret
+  if (onedrive.odRefreshToken) form.odRefreshToken = onedrive.odRefreshToken
+  editSetting(form)
+}
+
 function tgBotSave() {
   const form = {
     tgBotToken: tgBotToken.value,
@@ -1293,6 +1408,78 @@ function jump(href) {
   doc.click()
 }
 
+async function handleExportDatabase() {
+  exportLoading.value = true
+  try {
+    const blob = await backupExport()
+    const url = URL.createObjectURL(blob)
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
+    const filename = `cloud-mail-backup-${timestamp}.json`
+    
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    a.click()
+    
+    URL.revokeObjectURL(url)
+    ElMessage({
+      message: t('exportSuccess'),
+      type: 'success',
+      plain: true
+    })
+  } catch (e) {
+    ElMessage({
+      message: e.message || t('exportFail'),
+      type: 'error',
+      plain: true
+    })
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+function triggerImportDatabase() {
+  backupFileInput.value?.click()
+}
+
+async function handleImportDatabase(event) {
+  const file = event.target.files?.[0]
+  if (!file) return
+  
+  try {
+    await ElMessageBox.confirm(t('backupConfirm'), {
+      confirmButtonText: t('confirm'),
+      cancelButtonText: t('cancel'),
+      type: 'warning'
+    })
+    
+    importLoading.value = true
+    const result = await backupImport(file)
+    
+    ElMessage({
+      message: t('importSuccess'),
+      type: 'success',
+      plain: true
+    })
+    
+    setTimeout(() => {
+      location.reload()
+    }, 1500)
+    
+  } catch (e) {
+    if (e !== 'cancel') {
+      ElMessage({
+        message: e.message || t('importFail'),
+        type: 'error',
+        plain: true
+      })
+    }
+  } finally {
+    importLoading.value = false
+    event.target.value = ''
+  }
+}
+
 function editSetting(settingForm, refreshStatus = true) {
   if (settingLoading.value) return
   settingLoading.value = true
@@ -1321,6 +1508,7 @@ function editSetting(settingForm, refreshStatus = true) {
     regVerifyCountShow.value = false
     noticePopupShow.value = false
     addS3Show.value = false
+    onedriveShow.value = false
     emailPrefixShow.value = false
   }).catch((e) => {
     loginOpacity.value = setting.value.loginOpacity
@@ -1328,6 +1516,7 @@ function editSetting(settingForm, refreshStatus = true) {
   }).finally(() => {
     settingLoading.value = false
     clearS3Loading.value = false
+    clearOnedriveLoading.value = false
   })
 }
 </script>
@@ -1748,6 +1937,13 @@ function editSetting(settingForm, refreshStatus = true) {
     align-items: center;
     gap: 5px;
   }
+}
+
+.backup-warning {
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--el-color-warning-light-9);
+  border-radius: 4px;
 }
 
 .concerning-item {

@@ -101,6 +101,8 @@ const settingService = {
 
 		settingRow.s3AccessKey = settingRow.s3AccessKey ? `${settingRow.s3AccessKey.slice(0, 12)}******` : null;
 		settingRow.s3SecretKey = settingRow.s3SecretKey ? `${settingRow.s3SecretKey.slice(0, 12)}******` : null;
+		settingRow.odClientSecret = settingRow.odClientSecret ? `${settingRow.odClientSecret.slice(0, 12)}******` : null;
+		settingRow.odRefreshToken = settingRow.odRefreshToken ? `${settingRow.odRefreshToken.slice(0, 12)}******` : null;
 		settingRow.hasR2 = !!c.env.r2
 
 		let regVerifyOpen = false
